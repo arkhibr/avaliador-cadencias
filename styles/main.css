@@ -1,0 +1,498 @@
+/* ============================================================
+   1. CSS Custom Properties (Design Tokens)
+   ============================================================ */
+:root {
+  /* Level colors */
+  --color-enterprise:      #7B2FBE;
+  --color-enterprise-bg:   #E8D5F5;
+  --color-enterprise-dark: #5a1f8a;
+
+  --color-product:         #D4650A;
+  --color-product-bg:      #FDE8C8;
+  --color-product-dark:    #a34b08;
+
+  --color-delivery:        #0A6EBD;
+  --color-delivery-bg:     #D4EDFA;
+  --color-delivery-dark:   #075490;
+
+  /* Interaction */
+  --color-node-hover:      #FFF3B0;
+  --color-node-selected:   #FFFBE6;
+
+  /* UI */
+  --color-panel-bg:        #FFFFFF;
+  --color-panel-border:    #E0E0E0;
+  --color-backdrop:        rgba(0, 0, 0, 0.35);
+  --color-text-primary:    #1A1A1A;
+  --color-text-secondary:  #555555;
+  --color-text-muted:      #888888;
+  --color-bg-page:         #F7F8FA;
+  --color-header-bg:       #1A1A2E;
+  --color-header-text:     #FFFFFF;
+  --color-footer-bg:       #EAECF0;
+
+  /* Spacing & sizing */
+  --panel-width:           380px;
+  --header-height:         72px;
+  --footer-height:         80px;
+  --border-radius:         8px;
+  --node-radius:           6px;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", "Fira Code", Consolas, monospace;
+}
+
+/* ============================================================
+   2. Reset and Base Styles
+   ============================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+  background: var(--color-bg-page);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   3. App Layout
+   ============================================================ */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: var(--color-header-bg);
+  color: var(--color-header-text);
+  padding: 0 32px;
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+.app-header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.app-subtitle {
+  font-size: 0.875rem;
+  color: rgba(255,255,255,0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-body {
+  display: flex;
+  height: calc(100vh - var(--header-height) - var(--footer-height));
+  overflow: hidden;
+  position: relative;
+}
+
+/* ============================================================
+   4. Diagram Container
+   ============================================================ */
+.diagram-container {
+  flex: 1;
+  overflow: auto;
+  padding: 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.diagram-container svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--border-radius);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  background: #fff;
+}
+
+/* ============================================================
+   5. SVG Node Interactive Styles
+   ============================================================ */
+.cadence-node {
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.cadence-node:hover .node-rect,
+.cadence-node:focus .node-rect {
+  filter: brightness(0.92);
+  stroke-width: 2;
+}
+
+.cadence-node:focus {
+  outline: none;
+}
+
+.cadence-node:focus .node-rect {
+  stroke: #333;
+  stroke-width: 2.5;
+  stroke-dasharray: 4 2;
+}
+
+.cadence-node.is-selected .node-rect {
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px rgba(0,0,0,0.25));
+}
+
+.node-rect {
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.node-label {
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 13px;
+  fill: #fff;
+}
+
+.node-freq {
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 400;
+  fill: rgba(255,255,255,0.8);
+}
+
+.swimlane-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  fill: rgba(0,0,0,0.45);
+}
+
+.theme-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.arrow-path {
+  fill: none;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+/* ============================================================
+   6. Info Panel
+   ============================================================ */
+.info-panel {
+  position: fixed;
+  top: var(--header-height);
+  right: 0;
+  width: var(--panel-width);
+  height: calc(100vh - var(--header-height));
+  background: var(--color-panel-bg);
+  border-left: 1px solid var(--color-panel-border);
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -4px 0 20px rgba(0,0,0,0.08);
+}
+
+.info-panel.is-visible {
+  transform: translateX(0);
+}
+
+.panel-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-panel-bg);
+  border-bottom: 1px solid var(--color-panel-border);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-level-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.panel-level-badge.enterprise { background: var(--color-enterprise); }
+.panel-level-badge.product-service { background: var(--color-product); }
+.panel-level-badge.delivery { background: var(--color-delivery); }
+
+.panel-close {
+  border: none;
+  background: none;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  font-size: 18px;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.panel-close:hover {
+  background: #f0f0f0;
+  color: var(--color-text-primary);
+}
+
+.panel-close:focus {
+  outline: 2px solid var(--color-enterprise);
+  outline-offset: 2px;
+}
+
+.panel-content {
+  padding: 20px;
+  flex: 1;
+}
+
+.panel-title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
+  line-height: 1.2;
+}
+
+.panel-frequency {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.panel-frequency::before {
+  content: "⏱";
+  font-size: 12px;
+}
+
+.panel-section {
+  margin-bottom: 20px;
+}
+
+.panel-section-title {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-panel-border);
+}
+
+.panel-purpose {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--color-text-primary);
+}
+
+.panel-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.panel-list li {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  padding-left: 16px;
+  position: relative;
+  line-height: 1.4;
+}
+
+.panel-list li::before {
+  content: "›";
+  position: absolute;
+  left: 0;
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.related-cadences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.related-btn {
+  border: 1.5px solid var(--color-panel-border);
+  background: #f8f9fa;
+  color: var(--color-text-primary);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 0.8125rem;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.related-btn:hover {
+  background: var(--color-enterprise-bg);
+  border-color: var(--color-enterprise);
+  color: var(--color-enterprise);
+}
+
+.related-btn:focus {
+  outline: 2px solid var(--color-enterprise);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   7. Backdrop
+   ============================================================ */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--color-backdrop);
+  z-index: 140;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.backdrop.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ============================================================
+   8. Footer
+   ============================================================ */
+.app-footer {
+  height: var(--footer-height);
+  background: var(--color-footer-bg);
+  border-top: 1px solid var(--color-panel-border);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.start-small-callout {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  max-width: 560px;
+}
+
+.start-small-callout strong {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+/* ============================================================
+   9. Legend
+   ============================================================ */
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   10. Responsive Breakpoints
+   ============================================================ */
+@media (max-width: 900px) {
+  .info-panel {
+    width: 100%;
+    top: var(--header-height);
+  }
+
+  .app-footer {
+    flex-direction: column;
+    height: auto;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .legend {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .app-header h1 {
+    font-size: 1rem;
+  }
+
+  .app-subtitle {
+    display: none;
+  }
+
+  .diagram-container {
+    padding: 12px;
+  }
+}
+
+/* ============================================================
+   11. Scroll / Focus utilities
+   ============================================================ */
+:focus-visible {
+  outline: 2px solid var(--color-enterprise);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}

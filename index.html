@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enterprise Scale Kanban – Cadências</title>
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+
+  <header class="app-header">
+    <h1>Cadências em Escala</h1>
+    <p class="app-subtitle">Ciclos de Feedback para Estratégia,Transformação e Entrega</p>
+  </header>
+
+  <main class="app-body">
+    <!-- SVG diagram injected here by diagram.js -->
+    <div id="diagram-container" class="diagram-container" aria-label="Diagrama de Cadências Kanban">
+    </div>
+
+    <!-- Info panel (hidden by default) -->
+    <aside
+      id="info-panel"
+      class="info-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="panel-title"
+    >
+      <div class="panel-header">
+        <span id="panel-level-badge" class="panel-level-badge" aria-label="Nível organizacional"></span>
+        <button id="panel-close" class="panel-close" aria-label="Fechar painel">&#x2715;</button>
+      </div>
+      <div class="panel-content" id="panel-content">
+        <!-- Content injected by panel.js -->
+      </div>
+    </aside>
+  </main>
+
+  <!-- Backdrop for click-outside-to-close -->
+  <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+
+  <footer class="app-footer">
+    <div class="start-small-callout">
+      <strong>COMECE PEQUENO:</strong>
+      Mapeie estas cadências para reuniões que você já realiza e ajuste a frequência ao seu contexto.
+      Prefira revisões curtas e regulares a grandes sessões ocasionais de "reset".
+    </div>
+    <div id="legend" class="legend"></div>
+  </footer>
+
+  <!-- Carrega dados de cadências primeiro -->
+  <script src="data/cadences.js"></script>
+  <!-- Depois carrega a aplicação -->
+  <script src="scripts/app.js"></script>
+</body>
+</html>
